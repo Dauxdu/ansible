@@ -2,41 +2,41 @@
 # {{ ansible_managed }}
 
 echo "----------------------------------------------"
-{% if set_motd_show.hostname %}
+{% if set_motd_sections.hostname %}
 echo "  Hostname: $(hostname)"
 {% endif %}
-{% if set_motd_show.ip %}
+{% if set_motd_sections.ip %}
 echo "  IP: $(hostname -I | awk '{print $1}')"
 {% endif %}
-{% if set_motd_show.os %}
+{% if set_motd_sections.os %}
 echo "  OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
 {% endif %}
-{% if set_motd_show.kernel %}
+{% if set_motd_sections.kernel %}
 echo "  Kernel: $(uname -r)"
 {% endif %}
-{% if set_motd_show.uptime %}
+{% if set_motd_sections.uptime %}
 echo "  Uptime: $(uptime -p | sed 's/up //')"
 {% endif %}
-{% if set_motd_show.cpu %}
+{% if set_motd_sections.cpu %}
 echo "  CPU: $(nproc) cores"
 {% endif %}
-{% if set_motd_show.memory %}
-echo "  Memory: $(LC_ALL=C free -h | awk '/^Mem:/ {print $2}') total, $(LC_ALL=C free -h | awk '/^Mem:/ {print $7}') available"
+{% if set_motd_sections.memory %}
+LC_ALL=C free -h | awk '/^Mem:/ {printf "  Memory: %s total, %s available\n", $2, $7}'
 {% endif %}
-{% if set_motd_show.disk %}
-echo "  Disk: $(LC_ALL=C df -h / | awk 'NR==2 {print $2}') total, $(LC_ALL=C df -h / | awk 'NR==2 {print $4}') free"
+{% if set_motd_sections.disk %}
+LC_ALL=C df -h / | awk 'NR == 2 {printf "  Disk: %s total, %s free\n", $2, $4}'
 {% endif %}
-{% if set_motd_show.load %}
-echo "  Load: $(cat /proc/loadavg | awk '{print $1, $2, $3}')"
+{% if set_motd_sections.load %}
+echo "  Load: $(awk '{print $1, $2, $3}' /proc/loadavg)"
 {% endif %}
 echo "----------------------------------------------"
-{% if set_motd_show.failed_units %}
+{% if set_motd_sections.failed_units %}
 FAILED=$(systemctl list-units --state=failed --no-legend | wc -l)
 if [ "$FAILED" -gt 0 ]; then
   echo "  WARNING: $FAILED failed systemd units (systemctl --failed)"
 fi
 {% endif %}
-{% if set_motd_show.disk_warning %}
+{% if set_motd_sections.disk_warning %}
 USE=$(LC_ALL=C df / | awk 'NR==2 {gsub("%",""); print $5}')
 if [ "$USE" -ge {{ set_motd_disk_warning_threshold }} ]; then
   echo "  WARNING: root filesystem ${USE}% full"

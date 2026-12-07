@@ -1,5 +1,7 @@
 ---
-set_motd_show:
+set_motd_show: {}
+
+set_motd_show_defaults:
   hostname: true
   ip: true
   os: true

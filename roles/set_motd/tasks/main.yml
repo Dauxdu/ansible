@@ -12,3 +12,6 @@
     owner: root
     group: root
     mode: "0755"
+    validate: /bin/bash -n %s
+  vars:
+    set_motd_sections: "{{ set_motd_show_defaults | combine(set_motd_show) }}"
