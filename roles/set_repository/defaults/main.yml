@@ -2,10 +2,11 @@
 # Список репозиториев; поля со значениями по умолчанию можно опускать.
 #
 #   name        (обязательно) имя = файл /etc/apt/sources.list.d/<name>.sources
-#   uris        (обязательно) URI репозитория
-#   suites      (обязательно) suites (дистрибутивы); для flat-репозитория — [/]
-#   types         default deb (deb, deb-src)
+#   uris        (при state: present) URI репозитория
+#   suites      (при state: present) suites (дистрибутивы); для flat-репозитория — [/]
+#   types         default [deb] (deb, deb-src)
 #   components    default не задаётся (для flat-репозиториев)
+#   architectures список архитектур, по умолчанию используются архитектуры APT
 #   signed_by     GPG-ключ: URL, путь к keyring-файлу или ключ текстом
 #   enabled       default true
 #   state         default present (absent — удалить репозиторий)

@@ -1,11 +1,30 @@
 ---
+- name: Validate repository sources
+  ansible.builtin.assert:
+    that:
+      - item.uris | default([]) | length > 0
+      - item.suites | default([]) | length > 0
+    fail_msg: "Repository {{ item.name }} requires uris and suites when state is present."
+  loop: "{{ set_repository_repos }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: (item.state | default('present')) == 'present'
+
+- name: Install deb822 repository dependency
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+    cache_valid_time: 3600
+  when: set_repository_repos | length > 0
+
 - name: Configure APT repositories
   ansible.builtin.deb822_repository:
     name: "{{ item.name }}"
-    types: "{{ item.types | default('deb') }}"
-    uris: "{{ item.uris }}"
-    suites: "{{ item.suites }}"
+    types: "{{ item.types | default(['deb']) }}"
+    uris: "{{ item.uris | default(omit) }}"
+    suites: "{{ item.suites | default(omit) }}"
     components: "{{ item.components | default(omit) }}"
+    architectures: "{{ item.architectures | default(omit) }}"
     signed_by: "{{ item.signed_by | default(omit) }}"
     enabled: "{{ item.enabled | default(true) }}"
     state: "{{ item.state | default('present') }}"
