@@ -6,3 +6,5 @@
     - role: set_users
     - role: set_ssh
     - role: set_ufw
+      vars:
+        set_ufw_ssh_port: "{{ set_ssh_options.Port | default(22) }}"
