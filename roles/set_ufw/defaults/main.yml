@@ -1,6 +1,8 @@
 ---
+set_ufw_ssh_port: 22
 set_ufw_rules_allow:
-  - { port: 22, proto: tcp, comment: "SSH" }
-#  - { port: 2377, proto: tcp, from: 10.0.0.5, comment: "swarm API от менеджера" }
+  - port: "{{ set_ufw_ssh_port }}"
+    proto: tcp
+    comment: SSH
 
 set_ufw_rules_logging: "off"

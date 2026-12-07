@@ -5,16 +5,6 @@
     state: present
     cache_valid_time: 3600
 
-- name: "Default policy: deny incoming"
-  community.general.ufw:
-    direction: incoming
-    policy: deny
-
-- name: "Default policy: allow outgoing"
-  community.general.ufw:
-    direction: outgoing
-    policy: allow
-
 - name: Allow ports
   community.general.ufw:
     rule: allow
@@ -22,7 +12,19 @@
     proto: "{{ item.proto | default('any') }}"
     from_ip: "{{ item.from | default(omit) }}"
     comment: "{{ item.comment | default(omit) }}"
-  loop: "{{ set_ufw_rules_allow | default([]) }}"
+  loop: "{{ set_ufw_rules_allow }}"
+
+- name: Set default firewall policies
+  community.general.ufw:
+    direction: "{{ item.direction }}"
+    policy: "{{ item.policy }}"
+  loop:
+    - direction: incoming
+      policy: deny
+    - direction: outgoing
+      policy: allow
+  loop_control:
+    label: "{{ item.direction }}"
 
 - name: Enable ufw
   community.general.ufw:
