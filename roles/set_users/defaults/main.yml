@@ -1,12 +1,13 @@
 ---
-# Все пользователи в одном списке; sudo-права определяются данными:
+# Режимы sudo для учётных записей:
 #   allow_commands не задан  -> полный NOPASSWD:ALL (админ)
 #   allow_commands: [...]    -> sudo только на перечисленные команды
-#   allow_commands: []       -> без sudo вовсе (sudoers-файл не создаётся)
+#   allow_commands: []       -> удаляет ранее выданное этой ролью правило sudo
 #
 # Поддерживаемые поля пользователя:
 #   name            (обязательно) имя учётной записи
-#   groups          список дополнительных групп
+#   groups          дополнительные группы, [] удаляет членство во всех
+#   append_groups   добавлять указанные группы, default true. false заменяет прежний список
 #   ssh_public_key  публичный SSH-ключ (несколько — одной многострочной строкой)
 #   allow_commands  список команд для restricted sudo (см. выше)
 #   shell           оболочка, default /bin/bash
@@ -20,22 +21,21 @@ set_users_accounts: []
 #  - name: admin
 #    comment: "admin"
 #    uid: 1001
-#    groups: [sudo, docker]
-#    shell: /usr/bin/fish
 #    ssh_public_key: "ssh-ed25519 AAAA... admin"
 #
 #  # 2. Сервисный пользователь с ограниченным sudo
 #  - name: deploy
-#    groups: [docker]
+#    groups: []
 #    ssh_public_key: |
 #      ssh-ed25519 AAAA... deploy-1
 #      ssh-ed25519 AAAA... deploy-2
 #    allow_commands:
-#      - /usr/bin/docker stack *
 #      - /usr/bin/docker ps
+#      - /usr/bin/docker stack ls
 #
 #  # 3. Обычный пользователь без прав sudo
 #  - name: viewer
+#    groups: []
 #    allow_commands: []
 #    ssh_public_key: "ssh-ed25519 AAAA... viewer"
 

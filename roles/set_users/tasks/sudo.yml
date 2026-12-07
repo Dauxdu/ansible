@@ -1,26 +1,24 @@
-# sudo игнорирует файлы в /etc/sudoers.d/, в имени которых есть точка
-- name: Configure passwordless sudo for users
+---
+- name: Configure passwordless sudo
   ansible.builtin.copy:
-    dest: "/etc/sudoers.d/{{ item.name | replace('.', '_') }}"
-    content: "{{ item.name }} ALL=(root) NOPASSWD: ALL\n"
+    dest: "{{ set_users_sudoers_file }}"
+    content: "{{ item.name }} ALL=(root) NOPASSWD: {{ item.allow_commands | default(['ALL']) | join(', ') }}\n"
     owner: root
     group: root
     mode: "0440"
     validate: "/usr/sbin/visudo -cf %s"
-  loop: "{{ set_users_accounts | rejectattr('allow_commands', 'defined') | list }}"
+  loop: "{{ set_users_accounts }}"
   loop_control:
     label: "{{ item.name }}"
+  when: item.allow_commands | default(['ALL']) | length > 0
 
-- name: Configure restricted sudo for users
-  ansible.builtin.copy:
-    dest: "/etc/sudoers.d/{{ item.name | replace('.', '_') }}"
-    content: "{{ item.name }} ALL=(root) NOPASSWD: {{ item.allow_commands | join(', ') }}\n"
-    owner: root
-    group: root
-    mode: "0440"
+- name: Revoke managed sudo access
+  ansible.builtin.lineinfile:
+    path: "{{ set_users_sudoers_file }}"
+    regexp: '^{{ item.name | regex_escape }} ALL=\(root\) NOPASSWD: '
+    state: absent
     validate: "/usr/sbin/visudo -cf %s"
-  loop: >-
-    {{ set_users_accounts | selectattr('allow_commands', 'defined')
-       | rejectattr('allow_commands', 'eq', []) | list }}
+  loop: "{{ set_users_accounts }}"
   loop_control:
     label: "{{ item.name }}"
+  when: item.allow_commands | default(['ALL']) | length == 0

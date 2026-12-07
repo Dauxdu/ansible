@@ -4,6 +4,9 @@
 
 - name: Configure sudo access
   ansible.builtin.import_tasks: sudo.yml
+  vars:
+    # sudo пропускает файлы с точками в имени при чтении sudoers.d.
+    set_users_sudoers_file: "/etc/sudoers.d/{{ item.name | replace('.', '_') }}"
 
 - name: Manage SSH authorized keys
   ansible.builtin.import_tasks: ssh_keys.yml
