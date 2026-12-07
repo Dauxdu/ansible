@@ -2,7 +2,7 @@
 
 Unattended-Upgrade::Origins-Pattern {
 {% for origin in set_unattended_upgrades_origins %}
-    "${distro_id}:${distro_codename}-{{ origin }}";
+    "origin=${distro_id},{{ set_unattended_upgrades_release_field }}=${distro_codename}-{{ origin }}";
 {% endfor %}
 };
 

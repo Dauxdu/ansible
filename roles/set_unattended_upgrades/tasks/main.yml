@@ -20,6 +20,8 @@
     owner: root
     group: root
     mode: "0644"
+  vars:
+    set_unattended_upgrades_release_field: "{{ 'codename' if ansible_facts.distribution == 'Debian' else 'archive' }}"
 
 - name: Ensure apt timers are enabled
   ansible.builtin.systemd_service:
